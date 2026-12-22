@@ -11,6 +11,7 @@ export interface Branch {
 }
 
 export interface Ritual {
+  description?: string;
   id: string;
   title: string;
   category: "massage" | "hammam" | "skincare" | "wellness";

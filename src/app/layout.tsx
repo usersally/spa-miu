@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { BranchProvider } from "@/src/context/BranchContext";
+import { LanguageProvider } from "@/src/context/LanguageContext";
 import "./globals.css";
-import { BranchProvider } from "../context/BranchContext";
-import { LanguageProvider } from "../context/LanguageContext";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -30,7 +30,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
       <body className="font-sans bg-[#FAF6F3] text-[#3A2E2B] antialiased">
-        {children}
         <LanguageProvider>
           <BranchProvider>{children}</BranchProvider>
         </LanguageProvider>

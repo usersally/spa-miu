@@ -17,7 +17,7 @@ export function Button({
 
   const variants = {
     primary:
-      "bg-gradient-to-r from-[#E6C7B2] via-[#EED6C4] to-[#D9B89C] text-[#3A2E2B] shadow-sm hover:shadow-md hover:brightness-105",
+      "border border-[#F7E7C4]/80 bg-gradient-to-r from-[#D9B077] via-[#F5E0B7] via-50% to-[#E4A9A3] text-[#3A2E2B] shadow-[0_6px_20px_rgba(217,176,119,0.4),inset_0_1px_0_rgba(255,255,255,0.85)] hover:brightness-105 hover:shadow-[0_8px_26px_rgba(228,169,163,0.55),inset_0_1px_0_rgba(255,255,255,0.95)]",
     outline:
       "border border-[#D9B89C]/70 bg-white/40 text-[#3A2E2B] backdrop-blur-sm hover:bg-white/70",
   };
