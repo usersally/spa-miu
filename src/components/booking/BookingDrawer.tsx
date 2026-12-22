@@ -60,6 +60,17 @@ export function BookingDrawer({
 
   const timeSlots = ["10:00", "11:30", "14:00", "16:00", "17:30", "19:00"];
 
+  const buildWhatsAppUrl = () => {
+    const cleanPhone = branch.phone.replace(/[^\d]/g, "");
+    const ritualLabel = selectedRitual?.title ?? "";
+    const message =
+      locale === "fr"
+        ? `Bonjour Spa Miu (${branch.name}), je souhaite réserver : ${ritualLabel} le ${date || "prochainement"} à ${timeSlot}. Nom : ${fullName}, Tél : ${phone}${notes ? `, Notes : ${notes}` : ""}.`
+        : `Hello Spa Miu (${branch.name}), I would like to book: ${ritualLabel} on ${date || "soon"} at ${timeSlot}. Name: ${fullName}, Phone: ${phone}${notes ? `, Notes: ${notes}` : ""}.`;
+
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
@@ -116,9 +127,21 @@ export function BookingDrawer({
                     ? `Merci ${fullName || ""}. Notre équipe à ${branch.name} confirmera votre créneau (${date || "prochainement"} à ${timeSlot}) par téléphone.`
                     : `Thank you ${fullName || ""}. Our ${branch.name} team will confirm your slot (${date || "soon"} at ${timeSlot}) by phone.`}
                 </p>
-                <Button onClick={onClose} className="mt-7 px-8">
-                  {locale === "fr" ? "Fermer" : "Done"}
-                </Button>
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={buildWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-full border border-[#3A2E2B]/25 bg-white/75 px-6 py-2.5 text-sm font-medium text-[#3A2E2B] transition hover:bg-white"
+                  >
+                    {locale === "fr"
+                      ? "Envoyer sur WhatsApp"
+                      : "Send on WhatsApp"}
+                  </a>
+                  <Button onClick={onClose} className="px-8">
+                    {locale === "fr" ? "Fermer" : "Done"}
+                  </Button>
+                </div>
               </div>
             ) : (
               <form

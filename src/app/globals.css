@@ -8,3 +8,6 @@
   --color-spa-champagne: #dfc2a9;
   --color-spa-ink: #3a2e2b;
 }
+html {
+  scroll-behavior: smooth;
+}
