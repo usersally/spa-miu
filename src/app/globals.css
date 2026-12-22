@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+:root {
+  --font-serif: Georgia, serif;
+  --font-sans: Arial, sans-serif;
+  --color-spa-bg: #faf6f3;
+  --color-spa-blush: #f3e5e1;
+  --color-spa-champagne: #dfc2a9;
+  --color-spa-ink: #3a2e2b;
+}
