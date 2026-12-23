@@ -3,8 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Clock, MapPin, Sparkles, Check } from "lucide-react";
-import { Rituals } from "@/src/data/spaData";
+import { ArrowLeft, Calendar, Check, Clock } from "lucide-react";
+import { SERVICE_PILLARS, PillarSlug } from "@/src/data/spaData";
 import { useLanguage } from "@/src/context/LanguageContext";
 import { Navbar } from "@/src/components/layout/Navbar";
 import { Footer } from "@/src/components/layout/Footer";
@@ -14,17 +14,18 @@ import { Button } from "@/src/components/ui/Button";
 
 function RitualDetailContent() {
   const params = useParams();
-  const ritualId = params?.id as string;
+  const slug = params?.id as PillarSlug;
   const { locale } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
 
-  const ritual = Rituals.find((r) => r.id === ritualId);
+  const pillar = SERVICE_PILLARS.find((p) => p.id === slug);
 
-  if (!ritual) {
+  if (!pillar) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-[#FAF6F3] px-6 text-center text-[#3A2E2B]">
         <h1 className="font-serif text-3xl">
-          {locale === "fr" ? "Rituel introuvable" : "Ritual not found"}
+          {locale === "fr" ? "Service introuvable" : "Service not found"}
         </h1>
         <Link href="/" className="mt-6">
           <Button>
@@ -35,22 +36,23 @@ function RitualDetailContent() {
     );
   }
 
-  const highlights =
-    locale === "fr"
-      ? [
-          "Accueil personnalisé et diagnostic rapide de vos tensions",
-          "Huiles botaniques tièdes et cabine privée insonorisée",
-          "Temps de repos avec infusion au salon après le soin",
-        ]
-      : [
-          "Personalized welcome and brief tension consultation",
-          "Warm botanical oils in a quiet, private suite",
-          "Unrushed herbal tea ritual in our lounge after treatment",
-        ];
+  const openBookingForOption = (optionId: string) => {
+    setSelectedOptionId(optionId);
+    setDrawerOpen(true);
+  };
+
+  const schedule = locale === "fr" ? pillar.scheduleFr : pillar.scheduleEn;
+  const policyNote =
+    locale === "fr" ? pillar.policyNoteFr : pillar.policyNoteEn;
 
   return (
     <main className="relative flex min-h-screen flex-col bg-[#FAF6F3] text-[#3A2E2B]">
-      <Navbar onBookClick={() => setDrawerOpen(true)} />
+      <Navbar
+        onBookClick={() => {
+          setSelectedOptionId(pillar.options[0]?.id ?? pillar.id);
+          setDrawerOpen(true);
+        }}
+      />
 
       <section className="mx-auto w-full max-w-5xl flex-1 px-6 pt-32 pb-16">
         <Link
@@ -58,98 +60,116 @@ function RitualDetailContent() {
           className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-[#8C6D5A] transition hover:text-[#3A2E2B]"
         >
           <ArrowLeft className="h-4 w-4" />
-          {locale === "fr" ? "Retour aux soins" : "Back to rituals"}
+          {locale === "fr" ? "Retour aux services" : "Back to services"}
         </Link>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-          {/* Left: Service Details */}
-          <div className="md:col-span-7">
-            <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#8C6D5A]">
-              Spa Miu Signature
-            </p>
-            <h1 className="mt-2 font-serif text-4xl font-medium sm:text-5xl">
-              {ritual.title}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-[#6E5C56]">
-              {ritual.description ?? ritual.shortDescription}
-            </p>
+        <div className="mt-8">
+          <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#8C6D5A]">
+            Spa Miu
+          </p>
+          <h1 className="mt-2 font-serif text-4xl font-medium sm:text-5xl">
+            {locale === "fr" ? pillar.titleFr : pillar.titleEn}
+          </h1>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#6E5C56]">
+            {locale === "fr" ? pillar.descriptionFr : pillar.descriptionEn}
+          </p>
 
-            <div className="mt-8 space-y-3">
-              <h2 className="font-serif text-2xl font-medium">
-                {locale === "fr" ? "Ce qui est inclus" : "What’s Included"}
-              </h2>
-              <ul className="space-y-2.5">
-                {highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm text-[#6E5C56]"
-                  >
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C89B5A]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+          {policyNote && (
+            <p className="mt-4 inline-block rounded-2xl border border-[#D9B89C]/60 bg-white/70 px-4 py-2.5 text-xs font-medium text-[#3A2E2B]">
+              {policyNote}
+            </p>
+          )}
+
+          {/* Packs & Tarifs — each with its own reservation button */}
+          <div className="mt-8 space-y-4">
+            <h2 className="font-serif text-2xl font-medium">
+              {locale === "fr" ? "Packs & Tarifs" : "Packs & Pricing"}
+            </h2>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {pillar.options.map((opt) => {
+                const includes =
+                  locale === "fr" ? opt.includesFr : opt.includesEn;
+
+                return (
+                  <GlassCard key={opt.id} className="flex flex-col p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-serif text-xl font-medium">
+                          {locale === "fr" ? opt.labelFr : opt.labelEn}
+                        </h3>
+                        {opt.durationLabel && (
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#8C6D5A]">
+                            <Clock className="h-3.5 w-3.5" />
+                            {opt.durationLabel}
+                          </p>
+                        )}
+                      </div>
+                      <span className="shrink-0 font-serif text-2xl font-medium text-[#3A2E2B]">
+                        {opt.priceDzd.toLocaleString()} DA
+                      </span>
+                    </div>
+
+                    {includes && includes.length > 0 && (
+                      <ul className="mt-4 space-y-2">
+                        {includes.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-xs text-[#6E5C56] sm:text-sm"
+                          >
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C89B5A]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div className="mt-auto pt-5">
+                      <Button
+                        onClick={() => openBookingForOption(opt.id)}
+                        className="w-full py-2.5"
+                      >
+                        {locale === "fr"
+                          ? "Réserver ce pack"
+                          : "Book this pack"}
+                      </Button>
+                    </div>
+                  </GlassCard>
+                );
+              })}
             </div>
           </div>
 
-          {/* Right: Frosted Glass Summary & Booking Card */}
-          <div className="md:col-span-5">
-            <GlassCard className="p-6">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#8C6D5A]">
-                <Sparkles className="h-4 w-4" />
+          {/* Horaires (especially Yoga) */}
+          {schedule && schedule.length > 0 && (
+            <GlassCard className="mt-8 p-6">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8C6D5A]">
+                <Calendar className="h-4 w-4" />
                 <span>
-                  {locale === "fr" ? "Détails du soin" : "Treatment Details"}
+                  {locale === "fr" ? "Horaires des cours" : "Class Schedule"}
                 </span>
               </div>
-
-              <div className="mt-5 space-y-4 border-y border-[#3A2E2B]/10 py-5 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[#6E5C56]">
-                    <Clock className="h-4 w-4 text-[#8C6D5A]" />
-                    {locale === "fr" ? "Durée" : "Duration"}
-                  </span>
-                  <span className="font-medium">
-                    {ritual.durationMinutes} min
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[#6E5C56]">
-                    <MapPin className="h-4 w-4 text-[#8C6D5A]" />
-                    {locale === "fr" ? "Disponible à" : "Available at"}
-                  </span>
-                  <span className="font-medium capitalize">
-                    {ritual.availableBranches.join(" & ")}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 flex items-baseline justify-between">
-                <span className="text-xs uppercase tracking-wider text-[#6E5C56]">
-                  {locale === "fr" ? "Tarif" : "Price"}
-                </span>
-                <span className="font-serif text-3xl font-medium text-[#3A2E2B]">
-                  {ritual.priceDzd.toLocaleString()} DZD
-                </span>
-              </div>
-
-              <Button
-                onClick={() => setDrawerOpen(true)}
-                className="mt-6 w-full py-3"
-              >
-                {locale === "fr" ? "Réserver ce rituel" : "Book This Ritual"}
-              </Button>
+              <ul className="mt-3 space-y-2 text-sm text-[#3A2E2B]">
+                {schedule.map((line) => (
+                  <li key={line}>• {line}</li>
+                ))}
+              </ul>
             </GlassCard>
-          </div>
+          )}
         </div>
       </section>
 
-      <Footer onBookClick={() => setDrawerOpen(true)} />
+      <Footer
+        onBookClick={() => {
+          setSelectedOptionId(pillar.options[0]?.id ?? pillar.id);
+          setDrawerOpen(true);
+        }}
+      />
 
       <BookingDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        initialRitualId={ritual.id}
+        initialRitualId={selectedOptionId}
       />
     </main>
   );

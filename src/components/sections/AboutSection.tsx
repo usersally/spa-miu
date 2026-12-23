@@ -71,6 +71,16 @@ export function AboutSection() {
             <p className="mt-2 text-xs leading-relaxed text-[#6E5C56] sm:text-sm">
               {pillar.description}
             </p>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8C6D5A]">
+                {locale === "fr" ? "Accès & Horaires" : "Access & Hours"}
+              </p>
+              <p className="mt-1 text-sm text-[#3A2E2B]">
+                {locale === "fr"
+                  ? "Spa réservé aux femmes. À partir de 15h30 et jusqu’à 23h, l’espace est mixte (hommes et femmes)."
+                  : "Women-only spa earlier in the day; mixed access (men & women) from 3:30 PM to 11:00 PM."}
+              </p>
+            </div>
           </GlassCard>
         ))}
       </div>

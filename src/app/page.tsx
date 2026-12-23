@@ -7,7 +7,7 @@ import { FeaturedRituals } from "@/src/components/sections/FeaturedRituals";
 import { ServicesGrid } from "@/src/components/sections/ServicesGrid";
 import { BookingDrawer } from "@/src/components/booking/BookingDrawer";
 import { AboutSection } from "@/src/components/sections/AboutSection";
-import { GallerySection } from "@/src/components/sections/GallerySection";
+import { SkincareHabitsGrid } from "@/src/components/sections/GallerySection";
 import { Footer } from "@/src/components/layout/Footer";
 
 export default function HomePage() {
@@ -26,7 +26,7 @@ export default function HomePage() {
       <FeaturedRituals />
       <ServicesGrid />
       <AboutSection />
-      <GallerySection />
+      <SkincareHabitsGrid />
       <Footer onBookClick={() => openBooking()} />
       <BookingDrawer
         isOpen={drawerOpen}

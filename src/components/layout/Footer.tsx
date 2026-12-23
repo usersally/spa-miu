@@ -13,7 +13,7 @@ export function Footer({ onBookClick }: { onBookClick?: () => void }) {
   return (
     <footer
       id="contact"
-      className="mt-auto mb-0 w-full border-t border-white/80 bg-gradient-to-r from-[#E8C99B]/45 via-[#FAF6F3]/95 to-[#EBB6B2]/45 text-[#3A2E2B] shadow-[0_-10px_35px_rgba(58,46,43,0.06)] backdrop-blur-xl"
+      className="mt-auto mb-0  border-t border-white/80 bg-linear-to-r from-[#E8C99B]/45 via-[#FAF6F3]/95 to-[#EBB6B2]/45 text-[#3A2E2B] shadow-[0_-10px_35px_rgba(58,46,43,0.06)] backdrop-blur-xl"
     >
       <div className="mx-auto max-w-5xl px-6 pt-12 pb-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">

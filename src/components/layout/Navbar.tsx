@@ -9,8 +9,8 @@ export function Navbar({ onBookClick }: { onBookClick?: () => void }) {
   const { locale, setLocale, t } = useLanguage();
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-40">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-amber-50/20 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
         {/* Brand Logo */}
         <Link href="/" className="flex flex-col leading-none text-white">
           <span className="font-serif text-2xl font-semibold tracking-wide">

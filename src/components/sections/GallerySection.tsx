@@ -1,74 +1,193 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { useLanguage } from "@/src/context/LanguageContext";
 
-const GALLERY_ITEMS = [
+interface SkincareHabit {
+  step: string;
+  titleFr: string;
+  titleEn: string;
+  descFr: string;
+  descEn: string;
+  image: string;
+  altFr: string;
+  altEn: string;
+}
+
+const SKINCARE_HABITS: SkincareHabit[] = [
   {
-    id: "suite",
-    titleFr: "Suite Privée",
-    titleEn: "Private Suite",
-    url: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=80",
-    span: "md:col-span-2",
+    step: "01",
+    titleFr: "Écran solaire quotidien",
+    titleEn: "Daily SPF",
+    descFr: "Protège la peau des UV et limite l’inflammation post-bouton.",
+    descEn: "Shields skin from UV rays and reduces post-blemish inflammation.",
+    image: "/images/ecranSolaire.jpeg",
+    altFr: "Application d’écran solaire sur le visage",
+    altEn: "Applying daily sunscreen",
   },
   {
-    id: "hammam",
-    titleFr: "Rituel Vapeur",
-    titleEn: "Steam Ritual",
-    url: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=900&q=80",
-    span: "md:col-span-1",
+    step: "02",
+    titleFr: "Hydratation régulière",
+    titleEn: "Stay Hydrated",
+    descFr: "Maintient la barrière cutanée souple et bien équilibrée.",
+    descEn: "Keeps the skin barrier supple and properly balanced.",
+    image: "/images/hydratation.jpeg",
+    altFr: "Verre d’eau et soin hydratant",
+    altEn: "Hydration and skincare routine",
   },
   {
-    id: "oils",
-    titleFr: "Élixir Botanique",
-    titleEn: "Botanical Elixir",
-    url: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=900&q=80",
-    span: "md:col-span-1",
+    step: "03",
+    titleFr: "Soins non comédogènes",
+    titleEn: "Non-Comedogenic Care",
+    descFr: "Privilégiez des textures légères qui n’obstruent pas les pores.",
+    descEn: "Choose lightweight formulas that won’t clog pores.",
+    image: "/images/serume.jpeg",
+    altFr: "Texture légère de sérum ou crème",
+    altEn: "Lightweight serum texture",
   },
   {
-    id: "lounge",
-    titleFr: "Salon de Repos",
-    titleEn: "Tea Lounge",
-    url: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1000&q=80",
-    span: "md:col-span-2",
+    step: "04",
+    titleFr: "Ne pas toucher les boutons",
+    titleEn: "Hands Off Blemishes",
+    descFr: "Évite les bactéries, les cicatrices et les poussées localisées.",
+    descEn: "Prevents bacteria transfer, scarring, and worse flare-ups.",
+    image: "/images/buttons.jpeg",
+    altFr: "Soin doux du visage sans friction",
+    altEn: "Gentle, hands-off facial care",
+  },
+  {
+    step: "05",
+    titleFr: "Éviter le sur-nettoyage",
+    titleEn: "Don’t Over-Wash",
+    descFr: "Un lavage excessif irrite l’épiderme et relance le sébum.",
+    descEn: "Over-cleansing strips the skin and triggers rebound oil.",
+    image: "/images/wash.jpeg",
+    altFr: "Nettoyage doux du visage",
+    altEn: "Gentle facial cleansing",
   },
 ];
 
-export function GallerySection() {
-  const { locale, t } = useLanguage();
+const SPA_GALLERY_ITEMS = [
+  {
+    src: "/images/suite.jpeg",
+    titleFr: "Suite Privée",
+    titleEn: "Private Suite",
+    altFr: "Suite de soin Spa Miu",
+    altEn: "Spa Miu treatment suite",
+  },
+  {
+    src: "/images/ritual.jpeg",
+    titleFr: "Rituel Signature",
+    titleEn: "Signature Ritual",
+    altFr: "Rituel de soin Spa Miu",
+    altEn: "Spa Miu signature ritual",
+  },
+  {
+    src: "/images/tea.jpeg",
+    titleFr: "Salon de Thé",
+    titleEn: "Tea Lounge",
+    altFr: "Salon de thé et infusion Spa Miu",
+    altEn: "Spa Miu tea lounge",
+  },
+];
+
+export function SpaSpacesGallery() {
+  const { locale } = useLanguage();
 
   return (
-    <section id="gallery" className="mx-auto max-w-5xl px-6 pt-24 w-full">
+    <div className="rounded-[28px] border border-white/80 bg-[#FAF6F3]/80 p-6 backdrop-blur-md sm:p-8">
       <div className="text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#8C6D5A]">
-          {locale === "fr" ? "Atmosphère" : "Visual Diary"}
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#8C6D5A]">
+          {locale === "fr" ? "L’Univers Spa Miu" : "Inside Spa Miu"}
         </p>
-        <h2 className="mt-2 font-serif text-3xl font-medium text-[#3A2E2B] sm:text-4xl">
-          {t.nav.gallery}
-        </h2>
+        <h3 className="mt-1.5 font-serif text-2xl font-medium text-[#3A2E2B] sm:text-3xl">
+          {locale === "fr"
+            ? "Suites, Rituels & Salon de Thé"
+            : "Suites, Rituals & Tea Lounge"}
+        </h3>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {GALLERY_ITEMS.map((item, index) => (
-          <motion.figure
-            key={item.id}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: index * 0.06 }}
-            className={`group relative h-64 overflow-hidden rounded-[24px] border border-white/75 bg-white/40 shadow-sm ${item.span}`}
+      <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {SPA_GALLERY_ITEMS.map((item) => (
+          <figure
+            key={item.src}
+            className="group overflow-hidden rounded-3xl border border-white/85 bg-white/75 shadow-[0_12px_32px_rgba(58,46,43,0.06)]"
           >
-            <div
-              className="h-full w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-              style={{ backgroundImage: `url('${item.url}')` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#2A1D18]/65 via-transparent to-transparent" />
-            <figcaption className="absolute bottom-4 left-5 font-serif text-xl text-white">
+            <div className="relative h-64 w-full overflow-hidden">
+              <Image
+                src={item.src}
+                alt={locale === "fr" ? item.altFr : item.altEn}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover transition duration-500 group-hover:scale-105"
+              />
+            </div>
+            <figcaption className="px-5 py-3.5 text-center font-serif text-lg text-[#3A2E2B]">
               {locale === "fr" ? item.titleFr : item.titleEn}
             </figcaption>
-          </motion.figure>
+          </figure>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function SkincareHabitsGrid() {
+  const { locale } = useLanguage();
+
+  return (
+    <div className="mt-10 rounded-[28px] border border-white/80 bg-[#FAF6F3]/80 p-6 backdrop-blur-md sm:p-8">
+      <div className="text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#8C6D5A]">
+          {locale === "fr" ? "Routine & Prévention" : "Routine & Care"}
+        </p>
+        <h3 className="mt-1.5 font-serif text-2xl font-medium text-[#3A2E2B] sm:text-3xl">
+          {locale === "fr"
+            ? "5 réflexes pour éviter les boutons"
+            : "5 Habits for Clearer Skin"}
+        </h3>
+      </div>
+
+      {/* Only the 5 skincare habits in this block */}
+      <div className="mt-7 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {SKINCARE_HABITS.map((habit) => (
+          <div
+            key={habit.step}
+            className="flex h-full flex-col justify-between rounded-3xl border border-white/85 bg-white/75 p-5 text-left shadow-[0_12px_32px_rgba(58,46,43,0.06)] backdrop-blur-md"
+          >
+            <div>
+              <span className="font-serif text-2xl font-medium text-[#8C6D5A]">
+                {habit.step}
+              </span>
+              <h4 className="mt-2 font-serif text-lg font-medium leading-snug text-[#3A2E2B]">
+                {locale === "fr" ? habit.titleFr : habit.titleEn}
+              </h4>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6E5C56]">
+                {locale === "fr" ? habit.descFr : habit.descEn}
+              </p>
+            </div>
+
+            <div className="relative mt-4 h-32 w-full overflow-hidden rounded-2xl border border-white/80 bg-[#FAF6F3]">
+              <Image
+                src={habit.image}
+                alt={locale === "fr" ? habit.altFr : habit.altEn}
+                fill
+                sizes="(max-width: 1024px) 50vw, 20vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function GallerySection() {
+  return (
+    <section id="gallery" className="mx-auto w-full max-w-6xl px-6 py-16">
+      <SpaSpacesGallery />
+      <SkincareHabitsGrid />
     </section>
   );
 }

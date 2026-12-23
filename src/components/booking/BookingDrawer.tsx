@@ -1,10 +1,10 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useMemo, useState, FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, CheckCircle2, Calendar, Clock, MapPin } from "lucide-react";
-import { Rituals } from "@/src/data/spaData";
+import { BOOKING_OPTIONS } from "@/src/data/spaData";
 import { useBranch } from "@/src/context/BranchContext";
 import { useLanguage } from "@/src/context/LanguageContext";
 import { Button } from "@/src/components/ui/Button";
@@ -23,12 +23,24 @@ export function BookingDrawer({
   const { branch, branchId } = useBranch();
   const { locale, t } = useLanguage();
 
-  const availableRituals = Rituals.filter((r) =>
-    r.availableBranches.includes(branchId),
+  const availableOptions = useMemo(
+    () =>
+      BOOKING_OPTIONS.filter((opt) => opt.availableBranches.includes(branchId)),
+    [branchId],
   );
 
-  const [selectedRitualId, setSelectedRitualId] = useState<string>(
-    initialRitualId || availableRituals[0]?.id || "",
+  const resolveOptionId = (targetId?: string | null) => {
+    if (!targetId) return availableOptions[0]?.id || "";
+    const exactMatch = availableOptions.find((opt) => opt.id === targetId);
+    if (exactMatch) return exactMatch.id;
+    const pillarMatch = availableOptions.find(
+      (opt) => opt.pillarId === targetId,
+    );
+    return pillarMatch?.id || availableOptions[0]?.id || "";
+  };
+
+  const [selectedRitualId, setSelectedRitualId] = useState<string>(() =>
+    resolveOptionId(initialRitualId),
   );
   const [date, setDate] = useState("");
   const [timeSlot, setTimeSlot] = useState("14:00");
@@ -38,15 +50,9 @@ export function BookingDrawer({
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (
-      initialRitualId &&
-      availableRituals.some((r) => r.id === initialRitualId)
-    ) {
-      setSelectedRitualId(initialRitualId);
-    } else if (!availableRituals.some((r) => r.id === selectedRitualId)) {
-      setSelectedRitualId(availableRituals[0]?.id || "");
-    }
-  }, [initialRitualId, branchId]); // eslint-disable-line react-hooks/exhaustive-deps
+    setSelectedRitualId(resolveOptionId(initialRitualId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRitualId, branchId, availableOptions]);
 
   useEffect(() => {
     if (isOpen) {
@@ -54,15 +60,19 @@ export function BookingDrawer({
     }
   }, [isOpen]);
 
-  const selectedRitual =
-    availableRituals.find((r) => r.id === selectedRitualId) ||
-    availableRituals[0];
+  const selectedOption =
+    availableOptions.find((opt) => opt.id === selectedRitualId) ||
+    availableOptions[0];
 
   const timeSlots = ["10:00", "11:30", "14:00", "16:00", "17:30", "19:00"];
 
   const buildWhatsAppUrl = () => {
     const cleanPhone = branch.phone.replace(/[^\d]/g, "");
-    const ritualLabel = selectedRitual?.title ?? "";
+    const ritualLabel = selectedOption
+      ? locale === "fr"
+        ? selectedOption.labelFr
+        : selectedOption.labelEn
+      : "";
     const message =
       locale === "fr"
         ? `Bonjour Spa Miu (${branch.name}), je souhaite réserver : ${ritualLabel} le ${date || "prochainement"} à ${timeSlot}. Nom : ${fullName}, Tél : ${phone}${notes ? `, Notes : ${notes}` : ""}.`
@@ -80,7 +90,6 @@ export function BookingDrawer({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -89,15 +98,13 @@ export function BookingDrawer({
             className="fixed inset-0 bg-[#2A1D18]/50 backdrop-blur-sm"
           />
 
-          {/* Centered Medium Booking Card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-y-auto rounded-[30px] border border-white/85 bg-gradient-to-r from-[#E8C99B] via-[#F7E3D4] to-[#EBB6B2] p-6 text-[#3A2E2B] shadow-[0_24px_60px_rgba(58,46,43,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:p-7"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-y-auto rounded-[30px] border border-white/85 bg-linear-to-r from-[#E8C99B] via-[#F7E3D4] to-[#EBB6B2] p-6 text-[#3A2E2B] shadow-[0_24px_60px_rgba(58,46,43,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:p-7"
           >
-            {/* Header */}
             <div className="flex items-start justify-between border-b border-[#3A2E2B]/15 pb-4">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#6E5C56]">
@@ -110,7 +117,7 @@ export function BookingDrawer({
               <button
                 onClick={onClose}
                 aria-label="Close booking modal"
-                className="rounded-full bg-white/45 p-2 text-[#3A2E2B] transition hover:bg-white/75 cursor-pointer"
+                className="cursor-pointer rounded-full bg-white/45 p-2 text-[#3A2E2B] transition hover:bg-white/75"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -148,7 +155,6 @@ export function BookingDrawer({
                 onSubmit={handleSubmit}
                 className="mt-5 flex flex-col gap-4"
               >
-                {/* Branch Info Strip */}
                 <div className="rounded-2xl border border-white/75 bg-white/55 px-4 py-2.5 text-xs text-[#3A2E2B]/85">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-[#6E5C56]" />
@@ -156,7 +162,6 @@ export function BookingDrawer({
                   </div>
                 </div>
 
-                {/* Ritual Selector */}
                 <div>
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#3A2E2B]/80">
                     {locale === "fr" ? "Choisir un rituel" : "Select Ritual"}
@@ -166,16 +171,17 @@ export function BookingDrawer({
                     onChange={(e) => setSelectedRitualId(e.target.value)}
                     className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-[#3A2E2B] outline-none focus:border-[#3A2E2B]/40"
                   >
-                    {availableRituals.map((ritual) => (
-                      <option key={ritual.id} value={ritual.id}>
-                        {ritual.title} ({ritual.durationMinutes} min —{" "}
-                        {ritual.priceDzd.toLocaleString()} DZD)
+                    {availableOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {locale === "fr" ? opt.labelFr : opt.labelEn}
+                        {opt.durationLabel
+                          ? ` (${opt.durationLabel})`
+                          : ""} — {opt.priceDzd.toLocaleString()} DA
                       </option>
                     ))}
                   </select>
                 </div>
 
-                {/* Date & Time */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#3A2E2B]/80">
@@ -210,7 +216,6 @@ export function BookingDrawer({
                   </div>
                 </div>
 
-                {/* Client Details */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#3A2E2B]/80">
@@ -224,7 +229,7 @@ export function BookingDrawer({
                       placeholder={
                         locale === "fr" ? "Votre nom" : "Your full name"
                       }
-                      className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-[#3A2E2B] placeholder:text-[#6E5C56]/70 outline-none focus:border-[#3A2E2B]/40"
+                      className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-[#3A2E2B] outline-none placeholder:text-[#6E5C56]/70 focus:border-[#3A2E2B]/40"
                     />
                   </div>
 
@@ -238,7 +243,7 @@ export function BookingDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+213 ..."
-                      className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-[#3A2E2B] placeholder:text-[#6E5C56]/70 outline-none focus:border-[#3A2E2B]/40"
+                      className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm text-[#3A2E2B] outline-none placeholder:text-[#6E5C56]/70 focus:border-[#3A2E2B]/40"
                     />
                   </div>
                 </div>
@@ -256,19 +261,20 @@ export function BookingDrawer({
                         ? "Préférences de pression, allergies..."
                         : "Pressure preferences, allergies..."
                     }
-                    className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2 text-sm text-[#3A2E2B] placeholder:text-[#6E5C56]/70 outline-none focus:border-[#3A2E2B]/40"
+                    className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-2 text-sm text-[#3A2E2B] outline-none placeholder:text-[#6E5C56]/70 focus:border-[#3A2E2B]/40"
                   />
                 </div>
 
-                {/* Summary + Submit */}
-                {selectedRitual && (
+                {selectedOption && (
                   <div className="mt-1 flex flex-col gap-3 border-t border-[#3A2E2B]/15 pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="text-sm">
-                      <span className="text-[#3A2E2B]/75">
-                        {selectedRitual.durationMinutes} min •{" "}
-                      </span>
+                      {selectedOption.durationLabel && (
+                        <span className="text-[#3A2E2B]/75">
+                          {selectedOption.durationLabel} •{" "}
+                        </span>
+                      )}
                       <span className="font-semibold text-[#3A2E2B]">
-                        {selectedRitual.priceDzd.toLocaleString()} DZD
+                        {selectedOption.priceDzd.toLocaleString()} DZD
                       </span>
                     </div>
                     <Button type="submit" className="px-7 py-3">
