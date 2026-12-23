@@ -135,6 +135,38 @@ export function SpaSpacesGallery() {
 export function SkincareHabitsGrid() {
   const { locale } = useLanguage();
 
+  const renderTextCard = (habit: SkincareHabit) => (
+    <div
+      key={`card-${habit.step}`}
+      className="flex h-full min-h-55 flex-col justify-center rounded-3xl border border-white/85 bg-white/85 p-6 text-left shadow-[0_12px_32px_rgba(58,46,43,0.06)] backdrop-blur-md"
+    >
+      <span className="font-serif text-3xl font-medium text-[#3A2E2B]">
+        {habit.step}
+      </span>
+      <h4 className="mt-3 font-serif text-lg font-medium leading-snug text-[#3A2E2B]">
+        {locale === "fr" ? habit.titleFr : habit.titleEn}
+      </h4>
+      <p className="mt-1.5 text-xs leading-relaxed text-[#6E5C56]">
+        {locale === "fr" ? habit.descFr : habit.descEn}
+      </p>
+    </div>
+  );
+
+  const renderPhotoTile = (habit: SkincareHabit) => (
+    <div
+      key={`photo-${habit.step}`}
+      className="relative h-full min-h-55 w-full overflow-hidden rounded-3xl border border-white/85 bg-white/60 shadow-[0_12px_32px_rgba(58,46,43,0.06)]"
+    >
+      <Image
+        src={habit.image}
+        alt={locale === "fr" ? habit.altFr : habit.altEn}
+        fill
+        sizes="(max-width: 1024px) 50vw, 25vw"
+        className="object-cover"
+      />
+    </div>
+  );
+
   return (
     <div className="mt-10 rounded-[28px] border border-white/80 bg-[#FAF6F3]/80 p-6 backdrop-blur-md sm:p-8">
       <div className="text-center">
@@ -148,36 +180,37 @@ export function SkincareHabitsGrid() {
         </h3>
       </div>
 
-      {/* Only the 5 skincare habits in this block */}
-      <div className="mt-7 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {SKINCARE_HABITS.map((habit) => (
-          <div
-            key={habit.step}
-            className="flex h-full flex-col justify-between rounded-3xl border border-white/85 bg-white/75 p-5 text-left shadow-[0_12px_32px_rgba(58,46,43,0.06)] backdrop-blur-md"
-          >
-            <div>
-              <span className="font-serif text-2xl font-medium text-[#8C6D5A]">
-                {habit.step}
-              </span>
-              <h4 className="mt-2 font-serif text-lg font-medium leading-snug text-[#3A2E2B]">
-                {locale === "fr" ? habit.titleFr : habit.titleEn}
-              </h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#6E5C56]">
-                {locale === "fr" ? habit.descFr : habit.descEn}
-              </p>
-            </div>
+      <div className="mt-7 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Ligne 1 */}
+        {renderPhotoTile(SKINCARE_HABITS[0])}
+        {renderTextCard(SKINCARE_HABITS[0])}
+        {renderPhotoTile(SKINCARE_HABITS[1])}
+        {renderTextCard(SKINCARE_HABITS[1])}
 
-            <div className="relative mt-4 h-32 w-full overflow-hidden rounded-2xl border border-white/80 bg-[#FAF6F3]">
-              <Image
-                src={habit.image}
-                alt={locale === "fr" ? habit.altFr : habit.altEn}
-                fill
-                sizes="(max-width: 1024px) 50vw, 20vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-        ))}
+        {/* Ligne 2 */}
+        {renderTextCard(SKINCARE_HABITS[2])}
+        {renderPhotoTile(SKINCARE_HABITS[2])}
+        {renderTextCard(SKINCARE_HABITS[3])}
+        {renderPhotoTile(SKINCARE_HABITS[3])}
+
+        {/* Ligne 3 */}
+        {renderPhotoTile(SKINCARE_HABITS[4])}
+        {renderTextCard(SKINCARE_HABITS[4])}
+        <div className="flex h-full min-h-55 flex-col justify-center rounded-3xl border border-white/85 bg-linear-to-r from-[#E8C99B]/35 via-white/80 to-[#EBB6B2]/35 p-6 text-left shadow-[0_12px_32px_rgba(58,46,43,0.06)] backdrop-blur-md lg:col-span-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8C6D5A]">
+            {locale === "fr" ? "Conseil Spa Miu" : "Spa Miu Note"}
+          </p>
+          <p className="mt-2 font-serif text-2xl font-medium text-[#3A2E2B]">
+            {locale === "fr"
+              ? "La régularité vaut mieux que l’intensité."
+              : "Consistency matters more than intensity."}
+          </p>
+          <p className="mt-1.5 text-sm text-[#6E5C56]">
+            {locale === "fr"
+              ? "Associez ces 5 gestes à un soin du visage adapté pour calmer les imperfections durablement."
+              : "Pair these 5 habits with a targeted facial ritual for lasting clarity."}
+          </p>
+        </div>
       </div>
     </div>
   );
