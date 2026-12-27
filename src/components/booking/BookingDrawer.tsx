@@ -8,6 +8,7 @@ import { BOOKING_OPTIONS } from "@/src/data/spaData";
 import { useBranch } from "@/src/context/BranchContext";
 import { useLanguage } from "@/src/context/LanguageContext";
 import { Button } from "@/src/components/ui/Button";
+import { createBookingRequest } from "@/src/lib/api";
 
 interface BookingDrawerProps {
   isOpen: boolean;
@@ -48,6 +49,8 @@ export function BookingDrawer({
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedRitualId(resolveOptionId(initialRitualId));
@@ -57,6 +60,7 @@ export function BookingDrawer({
   useEffect(() => {
     if (isOpen) {
       setSubmitted(false);
+      setSubmitError(null);
     }
   }, [isOpen]);
 
@@ -81,9 +85,46 @@ export function BookingDrawer({
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (!selectedOption) return;
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      await createBookingRequest({
+        branchId,
+        pillarId: selectedOption.pillarId as
+          | "hammam"
+          | "massage"
+          | "headspa"
+          | "piscine"
+          | "yoga",
+        optionId: selectedOption.id,
+        optionLabel:
+          locale === "fr" ? selectedOption.labelFr : selectedOption.labelEn,
+        priceDzd: selectedOption.priceDzd,
+        date,
+        timeSlot,
+        fullName,
+        phone,
+        notes,
+        locale,
+      });
+
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : locale === "fr"
+            ? "Impossible d'enregistrer la demande."
+            : "Could not save your booking request.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -265,6 +306,12 @@ export function BookingDrawer({
                   />
                 </div>
 
+                {submitError && (
+                  <p className="rounded-xl bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-900">
+                    {submitError}
+                  </p>
+                )}
+
                 {selectedOption && (
                   <div className="mt-1 flex flex-col gap-3 border-t border-[#3A2E2B]/15 pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="text-sm">
@@ -277,10 +324,18 @@ export function BookingDrawer({
                         {selectedOption.priceDzd.toLocaleString()} DZD
                       </span>
                     </div>
-                    <Button type="submit" className="px-7 py-3">
-                      {locale === "fr"
-                        ? "Confirmer la Demande"
-                        : "Confirm Request"}
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="px-7 py-3"
+                    >
+                      {isSubmitting
+                        ? locale === "fr"
+                          ? "Envoi..."
+                          : "Saving..."
+                        : locale === "fr"
+                          ? "Confirmer la Demande"
+                          : "Confirm Request"}
                     </Button>
                   </div>
                 )}
